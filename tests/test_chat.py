@@ -7,11 +7,9 @@ from main import app
 client = TestClient(app)
 
 
-def test_chat_returns_reply_without_api_key():
-    # Ensure no key is configured so we exercise the deterministic fallback.
-    import os
-
-    os.environ.pop("OPENAI_API_KEY", None)
+def test_chat_returns_reply_without_api_key(monkeypatch):
+    # Keep this test isolated without changing the environment for other tests.
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     resp = client.post("/chat", json={"message": "I want a refund"})
     assert resp.status_code == 200
